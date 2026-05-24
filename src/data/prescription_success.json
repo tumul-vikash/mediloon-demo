@@ -1,0 +1,9 @@
+{
+  "sessionId": "sess_mediloon_9941",
+  "status": "completed",
+  "prescriptionReference": "RX-8841-9205",
+  "patientReference": "PAT-401-JOHN",
+  "medicationName": "Amoxicillin 500mg (30 Capsules)",
+  "pharmacyId": "pharmacy_mediloon_demo",
+  "pharmacyName": "Mediloon Central Pharmacy"
+}

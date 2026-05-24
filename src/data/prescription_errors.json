@@ -1,0 +1,17 @@
+{
+  "service_unavailable": {
+    "code": "ERR_SERVICE_OFFLINE",
+    "message": "Prescription Service Unavailable",
+    "description": "The external prescription retrieval network is temporarily down for maintenance. Please check your connection and try again later."
+  },
+  "session_expired": {
+    "code": "ERR_SESSION_TIMEOUT",
+    "message": "Retrieval Session Expired",
+    "description": "The secure session has expired due to inactivity. For your security, please restart the prescription retrieval process."
+  },
+  "network_failed": {
+    "code": "ERR_NET_DISCONNECT",
+    "message": "Connection Lost",
+    "description": "A stable network request could not be established with the prescription database. Please check your Wi-Fi or cellular network."
+  }
+}

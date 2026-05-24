@@ -1,97 +1,159 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# Mediloon - Developer Screening Task (Mobile POC)
 
-# Getting Started
+This is a high-fidelity Proof of Concept (POC) mobile application built for **Mediloon** using React Native. The application simulates secure, HIPAA-compliant prescription retrieval, verification status tracking, interactive pharmacy routing, and order history tracking.
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+---
 
-## Step 1: Start Metro
+## 🛠️ Technology Stack
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+*   **Core**: React Native CLI, TypeScript
+*   **Navigation**: React Navigation (Stack)
+*   **State Management**: Redux, Redux Thunk (Async actions), Redux Logger (Development debugging), Redux Persist (On-device persistence)
+*   **Storage**: `@react-native-async-storage/async-storage`
+*   **Styling**: Vanilla StyleSheet (Harmonious Teal/Navy medical color palette, Outfit-inspired custom typography)
+*   **Icons**: `lucide-react-native`
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+---
 
-```sh
-# Using npm
+## 📂 Directory Structure
+
+The codebase replicates the exact structure of the reference project, keeping code modular and maintainable:
+
+```text
+mobile/
+├── src/
+│   ├── components/       # Reusable components (Button, StatusTracker, HelpModal)
+│   ├── data/             # JSON files representing mock backend records (success & failure payloads)
+│   ├── navigation/       # Navigation routes and stack setup
+│   ├── screens/          # App views (Splash, Start, SessionStatus, PrescriptionReview, PharmacySelection, OrderConfirmation)
+│   ├── services/         # Async Mock SDK/API layer simulating backend operations and failure injections
+│   ├── store/            # Redux store, actions, actionTypes, and reducers
+│   ├── theme/            # Global theme styling tokens (COLORS, TYPOGRAPHY, SPACING, SIZES)
+│   ├── types/            # TypeScript interface definitions
+│   └── utils/            # Data masking utility helpers
+├── App.tsx               # Root App wrapper initializing Redux, PersistGate, and Navigation
+└── package.json          # Package manifest and script definitions
+```
+
+---
+
+## ⚡ Setup & Installation
+
+### Prerequisites
+
+Ensure you have completed the [React Native Environment Setup Guide](https://reactnative.dev/docs/set-up-your-environment) for React Native CLI.
+
+### Step 1: Install Dependencies
+
+Run the following command from the `mobile` directory:
+
+```bash
+npm install
+```
+
+### Step 2: Start the Metro Server
+
+Start the JavaScript builder in its own terminal window:
+
+```bash
 npm start
-
-# OR using Yarn
-yarn start
 ```
 
-## Step 2: Build and run your app
+### Step 3: Run the Application
 
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
+In a new terminal window, execute the run script depending on your target platform:
 
-### Android
-
-```sh
-# Using npm
+#### Android Emulator
+```bash
 npm run android
-
-# OR using Yarn
-yarn android
 ```
 
-### iOS
-
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
-
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
-
-```sh
+#### iOS Simulator (macOS Only)
+Before running on iOS, configure the native pods:
+```bash
+cd ios
 bundle install
-```
-
-Then, and every time you update your native dependencies, run:
-
-```sh
 bundle exec pod install
-```
-
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
-
-```sh
-# Using npm
+cd ..
 npm run ios
-
-# OR using Yarn
-yarn ios
 ```
 
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
+---
 
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
+## 🧠 Key Design Decisions & Implementation Highlights
 
-## Step 3: Modify your app
+### 1. Dashboard-Centric Flow
+Instead of a simple one-way linear flow that leaves the user stranded after completion, we implemented a stateful **Start Screen Dashboard**. The dashboard transitions through states conditionally based on Redux state:
+*   **Default State**: Displays an *"Action Required"* card to retrieve a new prescription from the doctor.
+*   **Retrieved State**: Once verification completes, the card switches to *"Ready to Order"*, directing the user to select their pharmacy.
+*   **Completed State**: Once the order is placed and the user taps "Done" on the confirmation screen, the active session is cleared, and the dashboard updates to **"All Set / No Action Required"**.
+*   **Simulation Link**: A button is provided to easily trigger/retrieve a new prescription simulation for continuous testing.
 
-Now that you have successfully run the app, let's make changes!
+### 2. HIPAA Compliance & Data Masking
+To replicate production requirements for protected health information (PHI):
+*   Sensitive identifiers (prescription token IDs) are securely masked at the presentation layer using a utility helper ([utils/mask.ts](file:///d:/development/react-native/mediloon/mobile/src/utils/mask.ts)).
+*   For example, token ID `RX-8841-9205` is displayed to the user as `RX-****-9205` across all screens to ensure compliance.
 
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
+### 3. Contextual Help modal Tooltips
+A question mark `?` icon is present in the top-right header of every screen. Tapping this launches an instruction modal ([HelpModal.tsx](file:///d:/development/react-native/mediloon/mobile/src/components/HelpModal.tsx)) with screen-specific educational information explaining:
+*   HIPAA privacy guidelines.
+*   Security check timeline details.
+*   Pharmacy routing procedures.
+*   Next steps for pickup.
 
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
+### 4. Dynamic Order History Tracker
+We introduced a persistent order history tracker. When an order is placed:
+*   The newly created order (with random `ORD-XXXXXX` references and live timestamps) is appended to `ordersList` in the Redux store.
+*   The history list is persisted in device memory via `redux-persist` + `AsyncStorage`.
+*   An **Order History** section dynamically renders on the dashboard, displaying all past orders with status tags (e.g. *Reviewing*).
 
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
+### 5. Highlighting Medication Details
+In the **Review Details** and **Order Status** screens, the medication details section is styled as a premium card using a soft medical teal/emerald container and a `Pill` icon. It highlights the dosage instructions, quantity, refills remaining, and prescribing doctor.
 
-## Congratulations! :tada:
+---
 
-You've successfully run and modified your React Native App. :partying_face:
+## 🔍 How to Test the Application
 
-### Now what?
+### 1. The Happy Path (Success Flow)
+1.  On the **Dashboard**, notice the *Action Required* card for a new prescription (Amoxicillin 500mg). Tap **"Retrieve Prescription"**.
+2.  On the **Session Status Screen**, watch the timeline indicator step through the verification phases. Once completed, tap **"Return to Dashboard"**.
+3.  On the **Dashboard**, notice the card has updated to *"Ready to Order"*. Tap **"Review & Select Pharmacy"**.
+4.  On the **Review Screen**, examine the highlighted *Medication Details* card.
+5.  Look at the *Dispensing Pharmacy* block. It displays the doctor's default pre-selected pharmacy (*Mediloon Central Pharmacy*). Tap **"Change"**.
+6.  On the **Pharmacy Selection Screen**, verify that the pre-selected pharmacy is checked by default and has a teal **"Preferred"** tag.
+7.  Select a different pharmacy (e.g., *Heights Pharmacy*) and tap **"Confirm"**.
+8.  Verify that you are returned to the **Review Screen** and the chosen pharmacy name and address have updated.
+9.  Tap **"Submit Order Request"**. Watch the loading indicator, and verify you land on the **Order Status (Confirmation) Screen** showing your random Order ID and next-step pickup instructions.
+10. Tap **"Done"**.
+11. On returning to the **Dashboard**, verify the card now displays **"No Action Required - All Set"**.
+12. Look below the card and verify your newly placed order is dynamically listed under **"Order History"** with the status *Reviewing*.
 
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
+### 2. Testing Failure / Recovery Modes
+The SDK includes a simple interceptor for testing network errors and session timeout flows. 
+To test, open [prescriptionSDK.ts](file:///d:/development/react-native/mediloon/mobile/src/services/prescriptionSDK.ts) and modify the `SIMULATE_ERROR_MODE` constant at the top of the file (line 16):
 
-# Troubleshooting
+```typescript
+// Set to one of the following strings:
+const SIMULATE_ERROR_MODE: string | null = 'service_unavailable'; // Or 'session_expired' or 'network_failed'
+```
 
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
+#### A. Service Unavailable (Outage on Start)
+1.  Set `SIMULATE_ERROR_MODE = 'service_unavailable'`.
+2.  On the Dashboard, tap **"Retrieve Prescription"**.
+3.  Verify that the app fails immediately and presents an error status screen explaining that registry services are currently offline with a retry option.
 
-# Learn More
+#### B. Session Expired (Timeout during verification)
+1.  Set `SIMULATE_ERROR_MODE = 'session_expired'`.
+2.  Tap **"Retrieve Prescription"**.
+3.  The timeline will advance to phase 2 (*Waiting for Authorization*) and then halt. It will display a session timeout message instructing the user to restart the retrieval process.
 
-To learn more about React Native, take a look at the following resources:
+#### C. Network Failure (Loss of Connection during decryption)
+1.  Set `SIMULATE_ERROR_MODE = 'network_failed'`.
+2.  Tap **"Retrieve Prescription"**.
+3.  The timeline will advance to phase 3 (*Prescription Received*) and then fail. The screen will explain that connection to the authorization server was lost, prompting the user to check their internet connection and retry.
 
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+### 3. Verification of Persistence
+1.  Complete a Happy Path order flow.
+2.  Return to the dashboard and confirm that the order is listed under *Order History*.
+3.  Force-quit the application or reload Metro by pressing `R` twice in your terminal.
+4.  Relaunch the app. Confirm that your order history remains saved and rendered on the home dashboard.
